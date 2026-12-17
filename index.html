@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BCR Auto-Hunter — Phân Tích Cầu Baccarat</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body { background: #0b0f17; color: #f4f7fc; margin: 0; min-height: 100vh; }
+    .card-surface { background: #141a26; border: 1px solid #2a3446; }
+    .bar-surface { background: #0f141e; border: 1px solid #222c3e; }
+    .banker-glow { box-shadow: 0 0 0 1px rgba(225,45,72,0.35), 0 18px 40px -12px rgba(225,45,72,0.28); }
+    .player-glow { box-shadow: 0 0 0 1px rgba(37,99,235,0.35), 0 18px 40px -12px rgba(37,99,235,0.28); }
+    .bead { width: 28px; height: 28px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .bead-b { background: #dc2626; }
+    .bead-p { background: #2563eb; }
+    .bead-t { background: #16a34a; }
+    @keyframes pulseSoft { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+    .pulse-soft { animation: pulseSoft 1.8s ease-in-out infinite; }
+    .modal-backdrop { background: rgba(6, 9, 15, 0.78); backdrop-filter: blur(6px); }
+    input, select { outline: none; }
+    input:focus, select:focus { border-color: #3b82f6 !important; }
+  </style>
+</head>
+<body class="antialiased">
+  <div class="max-w-3xl mx-auto px-4 py-6 sm:py-8">
+    <!-- Top Header -->
+    <header class="flex items-center justify-between gap-3 mb-6">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 to-blue-600 flex items-center justify-center font-extrabold text-sm tracking-tight shrink-0">
+          BCR
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-50 truncate">BCR Auto-Hunter</h1>
+          <div class="flex items-center gap-2 text-xs text-slate-400">
+            <span id="statusDot" class="inline-block w-2 h-2 rounded-full bg-slate-500"></span>
+            <span id="statusLabel">Đang chờ khởi động</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnModeToggle" class="px-3 py-2 rounded-xl text-xs font-semibold card-surface text-slate-200 hover:bg-slate-800 transition">
+          Chế độ: Nhập tay
+        </button>
+        <button id="btnOpenAdmin" title="Cài đặt Admin" class="w-9 h-9 rounded-xl card-surface text-slate-300 hover:text-white hover:bg-slate-800 transition flex items-center justify-center">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Auto Hunter Card -->
+    <section id="heroCard" class="card-surface rounded-3xl p-5 sm:p-7 mb-5 transition-all duration-300 relative overflow-hidden">
+      <div id="heroAccent" class="absolute top-0 left-8 right-8 h-1 rounded-b-full bg-slate-600 transition-colors"></div>
+
+      <!-- Card Top Meta -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2 min-w-0">
+          <span id="tableNameLabel" class="text-sm sm:text-base font-bold text-slate-100 uppercase tracking-wide truncate">BÀN: SẢNH SEXY</span>
+          <span id="prevOutcomeBadge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-full"></span>
+        </div>
+        <span id="roundLabel" class="text-xs font-semibold text-slate-400 bar-surface px-3 py-1 rounded-full">PHIÊN: —</span>
+      </div>
+
+      <div class="h-px bg-slate-800 mb-6"></div>
+
+      <!-- Hero Dynamic Body -->
+      <div id="heroBody" class="min-h-[168px] flex flex-col items-center justify-center text-center py-2">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Bottom Bar: Bead Road + Wins / Losses (NO percentage!) -->
+      <div class="mt-6 bar-surface rounded-2xl px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+          <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider shrink-0 mr-1">Cầu gần nhất:</span>
+          <div id="beadRoad" class="flex items-center gap-1.5"></div>
+        </div>
+        <div class="flex items-center gap-3 text-sm font-bold shrink-0 self-end sm:self-auto">
+          <span class="text-emerald-400">THẮNG: <span id="statWins">0</span></span>
+          <span class="text-slate-700">|</span>
+          <span class="text-rose-400">THUA: <span id="statLosses">0</span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Primary Controls -->
+    <div id="autoControls" class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+      <button id="btnAutoToggle" class="sm:col-span-2 py-3.5 px-5 rounded-2xl font-bold text-sm bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white transition shadow-lg shadow-emerald-900/20">
+        Bật AUTO săn bàn đẹp
+      </button>
+      <button id="btnRescan" class="py-3.5 px-4 rounded-2xl font-semibold text-sm card-surface text-slate-200 hover:bg-slate-800 transition">
+        Quét bàn khác
+      </button>
+    </div>
+
+    <!-- Manual / Quick Entry Panel (shown in manual mode or testing) -->
+    <section id="manualPanel" class="card-surface rounded-2xl p-4 sm:p-5 mb-5">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <h2 class="text-sm font-bold text-slate-200">Nhập nhanh kết quả bàn (thử ngay)</h2>
+        <button id="btnNewShoe" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 transition">
+          Reset cầu mới
+        </button>
+      </div>
+      <div class="grid grid-cols-3 gap-2.5 mb-3">
+        <button data-add="B" class="py-3 rounded-xl font-bold text-sm bg-rose-600 hover:bg-rose-500 text-white transition active:scale-95">
+          + BANKER (B)
+        </button>
+        <button data-add="P" class="py-3 rounded-xl font-bold text-sm bg-blue-600 hover:bg-blue-500 text-white transition active:scale-95">
+          + PLAYER (P)
+        </button>
+        <button data-add="T" class="py-3 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-500 text-white transition active:scale-95">
+          + HÒA (T)
+        </button>
+      </div>
+      <div class="flex items-center justify-between text-xs text-slate-400">
+        <span id="shoeInfo">Shoe hiện tại: 0 ván</span>
+        <button id="btnUndo" class="hover:text-slate-200 underline underline-offset-2 transition">Hoàn tác 1 ván</button>
+      </div>
+    </section>
+
+    <!-- Live API Status Notice (shown in API mode) -->
+    <section id="apiPanel" class="hidden card-surface rounded-2xl p-4 sm:p-5 mb-5">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <div class="flex-1 min-w-0">
+          <div class="text-xs font-semibold text-slate-400 mb-1">Nguồn API JSON trực tiếp</div>
+          <input id="apiUrlInput" type="text" placeholder="https://bacaratsexy-hk5w.onrender.com/sexy/all" class="w-full px-3 py-2 rounded-xl bar-surface text-xs text-slate-100 border border-slate-700" />
+        </div>
+        <button id="btnTestApi" class="px-4 py-2 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition shrink-0 sm:mt-5">
+          Kết nối & Quét
+        </button>
+      </div>
+      <p id="apiFeedback" class="text-xs text-slate-400 mt-2.5 leading-relaxed">
+        Khi chạy trên GitHub Pages, trình duyệt sẽ tự gọi API JSON bạn cấu hình mỗi 3 giây.
+      </p>
+    </section>
+
+    <!-- Compact Activity Feed (newest first, clean & uncluttered) -->
+    <section class="card-surface rounded-2xl p-4 sm:p-5">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Nhật ký phiên gần nhất</h2>
+        <button id="btnClearLog" class="text-[11px] font-medium text-slate-500 hover:text-slate-300 transition">Xóa nhật ký</button>
+      </div>
+      <div id="activityLog" class="space-y-2 max-h-56 overflow-y-auto text-xs">
+        <div class="text-slate-500 py-3 text-center">Chưa có phiên nào được ghi nhận.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Admin Settings Modal (Hidden from regular view) -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card-surface rounded-3xl w-full max-w-md p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-5">
+        <div>
+          <h3 class="text-base font-bold text-slate-100">Bảng cấu hình Admin</h3>
+          <p class="text-xs text-slate-400">Công thức và bộ lọc luôn ẩn khỏi giao diện người chơi.</p>
+        </div>
+        <button id="btnCloseAdmin" class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 hover:text-white flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Công thức phân tích (10 bộ + Auto)</label>
+          <select id="adminFormulaSelect" class="w-full px-3 py-2.5 rounded-xl bar-surface text-sm text-slate-100 border border-slate-700">
+            <option value="auto">Tổng hợp tự động (Auto v2)</option>
+            <option value="sigma">Tổng Sigma</option>
+            <option value="hidden_elem">Nguyên Tố Ẩn</option>
+            <option value="symmetry">Đối Xứng</option>
+            <option value="cycle">Chu Kỳ</option>
+            <option value="multiple">Bội Số</option>
+            <option value="extreme">Điểm Cực</option>
+            <option value="matrix">Ma Trận (3 Cầu Phụ)</option>
+            <option value="omega">Điểm Dừng Omega</option>
+            <option value="infinity">Vô Hạn</option>
+            <option value="normalize">Chuẩn Hóa</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">Bộ lọc cầu nhiễu</label>
+          <select id="adminFilterSelect" class="w-full px-3 py-2.5 rounded-xl bar-surface text-sm text-slate-100 border border-slate-700">
+            <option value="off">Tắt lọc (Bắn mọi ván)</option>
+            <option value="medium" selected>Lọc vừa (Bỏ cầu nhiễu — Khuyên dùng)</option>
+            <option value="strict">Lọc chặt (Chỉ vào cầu rất rõ)</option>
+          </select>
+        </div>
+
+        <div class="pt-2 border-t border-slate-800 flex items-center justify-between gap-3">
+          <button id="btnResetAllStats" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-rose-950/70 hover:bg-rose-900/70 text-rose-300 border border-rose-800/50 transition">
+            Reset Thắng / Thua
+          </button>
+          <button id="btnSaveAdmin" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-500 text-white transition">
+            Lưu & Đóng
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-100 shadow-xl"></div>
+
+  <script>
+    // ==================== STATE ====================
+    const STORAGE_KEY = 'bcr_auto_hunter_v2';
+    const state = {
+      mode: 'manual', // 'manual' | 'api'
+      autoRunning: false,
+      autoPhase: 'idle', // 'idle' | 'scanning' | 'entering' | 'active'
+      apiUrl: 'https://bacaratsexy-hk5w.onrender.com/sexy/all',
+      formulaMode: 'auto',
+      filterLevel: 'medium',
+      minShoeLength: 5,
+      pollTimer: null,
+      // Current active table view
+      tableId: 'SEXY:C01',
+      tableName: 'SEXY • C01',
+      roundId: '#1',
+      history: ['P', 'B', 'B', 'B', 'P', 'B', 'B', 'B'],
+      pending: null, // { side, roundId, shoeGen }
+      prevOutcome: null, // 'WIN' | 'LOSS' | 'TIE' | null
+      waitingReason: null, // 'shoe_reset' | 'skip_noise' | 'cooldown' | 'collecting'
+      wins: 0,
+      losses: 0,
+      shoeGen: 1,
+      consecutiveLosses: 0,
+      cooldownHands: 0,
+      handsPlayedHere: 0,
+      liveTables: {},
+      logs: [],
+      modelWeights: {
+        sigma: 1.0, hidden_elem: 1.25, symmetry: 1.15, cycle: 1.35, multiple: 0.95,
+        extreme: 1.0, matrix: 1.4, omega: 1.1, infinity: 1.3, normalize: 1.15,
+      },
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (saved && typeof saved === 'object') {
+        if (saved.apiUrl) state.apiUrl = saved.apiUrl;
+        if (saved.formulaMode) state.formulaMode = saved.formulaMode;
+        if (saved.filterLevel) state.filterLevel = saved.filterLevel;
+        if (typeof saved.wins === 'number') state.wins = saved.wins;
+        if (typeof saved.losses === 'number') state.losses = saved.losses;
+      }
+    } catch (_) {}
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          apiUrl: state.apiUrl,
+          formulaMode: state.formulaMode,
+          filterLevel: state.filterLevel,
+          wins: state.wins,
+          losses: state.losses,
+        }));
+      } catch (_) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function addLog(text, tone = 'neutral') {
+      const time = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      state.logs.unshift({ time, text, tone });
+      if (state.logs.length > 30) state.logs.pop();
+      renderLog();
+    }
+
+    // ==================== ANALYSIS ENGINE (10 FORMULAS + DERIVED ROADS) ====================
+    function stripTies(hist) { return hist.filter(x => x === 'B' || x === 'P'); }
+    function opp(s) { return s === 'B' ? 'P' : 'B'; }
+
+    function buildCols(bp) {
+      if (!bp.length) return [];
+      const cols = [];
+      let side = bp[0], len = 1;
+      for (let i = 1; i < bp.length; i++) {
+        if (bp[i] === side) len++;
+        else { cols.push([side, len]); side = bp[i]; len = 1; }
+      }
+      cols.push([side, len]);
+      return cols;
+    }
+
+    function derivedColorForNext(cols, nextSide, offset) {
+      if (!cols.length) return null;
+      const sim = cols.map(c => [c[0], c[1]]);
+      const last = sim[sim.length - 1];
+      let isNew = false;
+      if (nextSide === last[0]) last[1]++;
+      else { sim.push([nextSide, 1]); isNew = true; }
+      const ci = sim.length - 1;
+      const row = sim[ci][1];
+      if (isNew) {
+        if (ci - 1 - offset < 0) return null;
+        return sim[ci - 1][1] === sim[ci - 1 - offset][1] ? 'R' : 'B';
+      }
+      const refIdx = ci - offset;
+      if (refIdx < 0) return null;
+      const refLen = sim[refIdx][1];
+      return (refLen >= row || refLen < row - 1) ? 'R' : 'B';
+    }
+
+    function derivedSeries(bp, offset) {
+      const out = [];
+      if (bp.length < offset + 3) return out;
+      const cols = [];
+      for (const tok of bp) {
+        if (cols.length) {
+          const c = derivedColorForNext(cols, tok, offset);
+          if (c) out.push(c);
+        }
+        if (!cols.length || cols[cols.length - 1][0] !== tok) cols.push([tok, 1]);
+        else cols[cols.length - 1][1]++;
+      }
+      return out;
+    }
+
+    function computePrediction(history, mode, filterLevel, hasGoodRoad = false) {
+      const bp = stripTies(history);
+      if (bp.length < state.minShoeLength) return { side: null, reason: 'collecting', votes: {} };
+      const cols = buildCols(bp);
+      const votes = {};
+
+      // 1. Sigma
+      const wSig = bp.slice(-14);
+      if (wSig.length >= 5) {
+        let tw = 0, sg = 0;
+        wSig.forEach((t, i) => {
+          const w = Math.pow(0.72, wSig.length - 1 - i);
+          tw += w; sg += (t === 'B' ? w : -w);
+        });
+        const sc = Math.abs(sg) / tw;
+        if (sc >= 0.18) votes.sigma = [sg > 0 ? 'B' : 'P', Math.min(0.95, 0.4 + sc * 0.6)];
+      }
+
+      // 2. Hidden Element (N-gram)
+      if (bp.length >= 7) {
+        let bs = 0, ps = 0;
+        for (const k of [4, 3, 2]) {
+          if (bp.length <= k + 1) continue;
+          const suf = bp.slice(-k).join('');
+          const wk = k === 4 ? 1.8 : (k === 3 ? 1.3 : 0.75);
+          for (let i = 0; i < bp.length - k - 1; i++) {
+            if (bp.slice(i, i + k).join('') === suf) {
+              const rec = 0.6 + 0.4 * ((i + k) / bp.length);
+              if (bp[i + k] === 'B') bs += wk * rec; else ps += wk * rec;
+            }
+          }
+        }
+        const tot = bs + ps;
+        if (tot >= 1.2 && Math.abs(bs - ps) / tot >= 0.2) {
+          votes.hidden_elem = [bs > ps ? 'B' : 'P', Math.min(0.95, 0.45 + (Math.abs(bs - ps) / tot) * 0.55)];
+        }
+      }
+
+      // 3. Symmetry
+      if (cols.length >= 4 && cols[cols.length - 4][1] === cols[cols.length - 2][1]) {
+        const [ls, ll] = cols[cols.length - 1];
+        const tl = cols[cols.length - 3][1];
+        if (ll < tl) votes.symmetry = [ls, 0.78];
+        else if (ll === tl) votes.symmetry = [opp(ls), 0.78];
+      } else if (bp.length >= 6 && bp[bp.length - 4] === bp[bp.length - 2] && bp[bp.length - 5] === bp[bp.length - 1]) {
+        votes.symmetry = [bp[bp.length - 6], 0.66];
+      }
+
+      // 4. Cycle
+      if (cols.length >= 3) {
+        const lens = cols.map(c => c[1]);
+        const [ls, ll] = cols[cols.length - 1];
+        if (lens.length >= 4 && lens.slice(-4).every(x => x === 1)) votes.cycle = [opp(ls), 0.94];
+        else if (lens.slice(-3).every(x => x === 1)) votes.cycle = [opp(ls), 0.76];
+        else if (lens.slice(-3, -1).join(',') === '2,2') votes.cycle = [ll === 1 ? ls : opp(ls), 0.88];
+        else if (lens.length >= 4) {
+          const [a, b, c, d] = lens.slice(-4);
+          if (a === c && b !== a) votes.cycle = [d < b ? ls : (d === b ? opp(ls) : null), 0.82];
+        }
+      }
+      if (!votes.cycle || !votes.cycle[0]) {
+        for (const p of [2, 3, 4]) {
+          if (bp.length >= 2 * p + 1) {
+            let ok = true;
+            for (let i = 1; i <= p; i++) if (bp[bp.length - i] !== bp[bp.length - i - p]) ok = false;
+            if (ok) { votes.cycle = [bp[bp.length - p], 0.72]; break; }
+          }
+        }
+      }
+
+      // 5. Multiple
+      if (cols.length >= 3) {
+        const [ls, ll] = cols[cols.length - 1];
+        const pl = cols[cols.length - 2][1];
+        if (pl >= 2 && ll === pl && cols[cols.length - 3][1] === pl) votes.multiple = [opp(ls), 0.74];
+        else if (pl >= 2 && ll === 2 * pl) votes.multiple = [opp(ls), 0.68];
+      }
+
+      // 6. Extreme
+      if (cols.length) {
+        const [ls, ll] = cols[cols.length - 1];
+        if (ll >= 7) votes.extreme = [opp(ls), Math.min(0.9, 0.62 + 0.07 * (ll - 6))];
+        else if (bp.length >= 10) {
+          const w10 = bp.slice(-10);
+          const bc = w10.filter(x => x === 'B').length;
+          if (bc >= 9) votes.extreme = ['P', 0.74];
+          else if (10 - bc >= 9) votes.extreme = ['B', 0.74];
+        }
+      }
+
+      // 7. Matrix (3 Casino Derived Roads)
+      if (cols.length >= 4) {
+        let bv = 0, pv = 0;
+        for (const [off, rw] of [[1, 1.2], [2, 1.0], [3, 0.85]]) {
+          const ser = derivedSeries(bp, off);
+          if (ser.length < 3) continue;
+          const tail = ser[ser.length - 1];
+          let target = null;
+          if (ser[ser.length - 2] === tail) target = tail;
+          else if (ser[ser.length - 3] === tail) target = tail === 'R' ? 'B' : 'R';
+          if (!target) continue;
+          const cb = derivedColorForNext(cols, 'B', off);
+          const cp = derivedColorForNext(cols, 'P', off);
+          if (cb === target && cp !== target) bv += rw;
+          else if (cp === target && cb !== target) pv += rw;
+        }
+        if (bv + pv >= 1.0 && Math.abs(bv - pv) / (bv + pv) >= 0.3) {
+          votes.matrix = [bv > pv ? 'B' : 'P', Math.min(0.95, 0.5 + (Math.abs(bv - pv) / (bv + pv)) * 0.45)];
+        }
+      }
+
+      // 8. Omega
+      if (cols.length >= 5) {
+        const freq = {};
+        cols.slice(0, -1).forEach(c => { freq[c[1]] = (freq[c[1]] || 0) + 1; });
+        const top = Object.entries(freq).sort((a, b) => b[1] - a[1])[0];
+        if (top && top[1] >= 3) {
+          const [ls, ll] = cols[cols.length - 1];
+          const sp = Number(top[0]);
+          if (ll === sp) votes.omega = [opp(ls), 0.74];
+          else if (ll < sp) votes.omega = [ls, 0.7];
+        }
+      }
+
+      // 9. Infinity (Streak)
+      if (cols.length) {
+        const [ls, ll] = cols[cols.length - 1];
+        if (ll >= 4) votes.infinity = [ls, Math.min(0.95, 0.72 + 0.07 * (ll - 4))];
+        else if (ll === 3) votes.infinity = [ls, 0.64];
+      }
+
+      // 10. Normalize (Markov 1 & 2)
+      if (bp.length >= 8) {
+        const l1 = bp[bp.length - 1];
+        let b1 = 0, p1 = 0;
+        for (let i = 0; i < bp.length - 1; i++) if (bp[i] === l1) bp[i + 1] === 'B' ? b1++ : p1++;
+        const pb1 = (b1 + 1) / (b1 + p1 + 2);
+        const l2a = bp[bp.length - 2], l2b = bp[bp.length - 1];
+        let b2 = 0, p2 = 0;
+        for (let i = 0; i < bp.length - 2; i++) if (bp[i] === l2a && bp[i + 1] === l2b) bp[i + 2] === 'B' ? b2++ : p2++;
+        const pb2 = (b2 + 1) / (b2 + p2 + 2);
+        const pb = 0.4 * pb1 + 0.6 * pb2;
+        if (Math.abs(pb - 0.5) >= 0.08) votes.normalize = [pb >= 0.5 ? 'B' : 'P', Math.min(0.92, Math.abs(pb - 0.5) * 2.6)];
+      }
+
+      const used = {};
+      Object.entries(votes).forEach(([k, v]) => { if (v && v[0]) used[k] = v[0]; });
+
+      // Single mode
+      if (mode !== 'auto' && votes[mode]) {
+        const [s, str] = votes[mode];
+        let req = filterLevel === 'off' ? 0 : (filterLevel === 'medium' ? 0.62 : 0.74);
+        if (hasGoodRoad && req > 0) req = Math.max(0.55, req - 0.05);
+        if (s && str >= req) return { side: s, reason: null, votes: { [mode]: s } };
+        if (filterLevel === 'off') {
+          const bc = bp.filter(x => x === 'B').length;
+          return { side: bc >= bp.length - bc ? 'B' : 'P', reason: null, votes: {} };
+        }
+        return { side: null, reason: 'skip_noise', votes: {} };
+      }
+
+      // Auto Ensemble v2
+      let bt = 0, pt = 0;
+      Object.entries(votes).forEach(([k, v]) => {
+        if (!v || !v[0]) return;
+        const w = (state.modelWeights[k] || 1) * v[1];
+        if (v[0] === 'B') bt += w; else pt += w;
+      });
+      if (bt + pt <= 0) {
+        if (filterLevel === 'off') {
+          const bc = bp.filter(x => x === 'B').length;
+          return { side: bc >= bp.length - bc ? 'B' : 'P', reason: null, votes: {} };
+        }
+        return { side: null, reason: 'skip_noise', votes: {} };
+      }
+      const winSide = bt >= pt ? 'B' : 'P';
+      const consensus = Math.max(bt, pt) / (bt + pt);
+      const agree = Object.values(used).filter(x => x === winSide).length;
+      if (filterLevel === 'medium' && (agree < 2 || consensus < (hasGoodRoad ? 0.6 : 0.65))) {
+        return { side: null, reason: 'skip_noise', votes: {} };
+      }
+      if (filterLevel === 'strict' && (agree < 3 || consensus < (hasGoodRoad ? 0.72 : 0.76))) {
+        return { side: null, reason: 'skip_noise', votes: {} };
+      }
+      return { side: winSide, reason: null, votes: used };
+    }
+
+    function updateWeights(votes, actual) {
+      if (actual !== 'B' && actual !== 'P') return;
+      Object.entries(votes || {}).forEach(([k, v]) => {
+        if (!(k in state.modelWeights)) return;
+        state.modelWeights[k] = v === actual
+          ? Math.min(2.4, state.modelWeights[k] * 1.12)
+          : Math.max(0.45, state.modelWeights[k] * 0.88);
+      });
+    }
+
+    // ==================== MANUAL HAND LOGIC ====================
+    function evaluateCurrentManual(justOutcome = null) {
+      if (state.cooldownHands > 0 && state.filterLevel !== 'off') {
+        state.pending = null;
+        state.waitingReason = 'cooldown';
+        return;
+      }
+      const res = computePrediction(state.history, state.formulaMode, state.filterLevel, false);
+      if (res.side) {
+        state.pending = { side: res.side, roundId: `#${state.history.length + 1}`, shoeGen: state.shoeGen, votes: res.votes };
+        state.waitingReason = null;
+      } else {
+        state.pending = null;
+        state.waitingReason = res.reason || 'skip_noise';
+      }
+    }
+
+    function addManualHand(token) {
+      if (state.pending && state.pending.shoeGen === state.shoeGen) {
+        if (token === 'T') {
+          state.prevOutcome = 'TIE';
+          addLog(`Phiên ${state.pending.roundId}: HÒA (giữ nguyên thống kê)`, 'tie');
+        } else if (token === state.pending.side) {
+          state.wins++;
+          state.consecutiveLosses = 0;
+          state.prevOutcome = 'WIN';
+          updateWeights(state.pending.votes, token);
+          addLog(`Phiên ${state.pending.roundId}: THẮNG (ra ${token === 'B' ? 'BANKER' : 'PLAYER'})`, 'win');
+        } else {
+          state.losses++;
+          state.consecutiveLosses++;
+          state.prevOutcome = 'LOSS';
+          updateWeights(state.pending.votes, token);
+          addLog(`Phiên ${state.pending.roundId}: THUA (ra ${token === 'B' ? 'BANKER' : 'PLAYER'})`, 'loss');
+          if (state.filterLevel !== 'off' && state.consecutiveLosses >= 2) {
+            state.cooldownHands = state.filterLevel === 'medium' ? 2 : 3;
+            state.consecutiveLosses = 0;
+            addLog(`Tạm nghỉ ${state.cooldownHands} ván để né cầu gãy`, 'neutral');
+          }
+        }
+        state.pending = null;
+        persist();
+      } else if (state.cooldownHands > 0 && (token === 'B' || token === 'P')) {
+        state.cooldownHands = Math.max(0, state.cooldownHands - 1);
+      }
+
+      state.history.push(token);
+      state.roundId = `#${state.history.length}`;
+      evaluateCurrentManual();
+      render();
+    }
+
+    function resetManualShoe() {
+      state.shoeGen++;
+      state.history = [];
+      state.roundId = '#0';
+      state.pending = null;
+      state.prevOutcome = null;
+      state.consecutiveLosses = 0;
+      state.cooldownHands = 0;
+      state.waitingReason = 'shoe_reset';
+      addLog('Bàn đổi bài (cầu mới) — Đã xóa sạch dữ liệu cũ', 'neutral');
+      render();
+    }
+
+    // ==================== LIVE API POLLING ====================
+    function normalizeToken(v) {
+      const s = String(v || '').trim().toUpperCase();
+      if (['B', 'BANKER', 'CAI', 'CÁI', '1'].includes(s)) return 'B';
+      if (['P', 'PLAYER', 'CON', '2'].includes(s)) return 'P';
+      if (['T', 'TIE', 'HOA', 'HÒA', '3'].includes(s)) return 'T';
+      return null;
+    }
+
+    function parseHist(raw) {
+      if (Array.isArray(raw)) return raw.map(normalizeToken).filter(Boolean);
+      const s = String(raw || '').trim();
+      if (!s) return [];
+      return s.split('').map(normalizeToken).filter(Boolean);
+    }
+
+    function parseApiTables(payload) {
+      const arr = Array.isArray(payload) ? payload : (Array.isArray(payload?.data) ? payload.data : []);
+      return arr.map((item, i) => {
+        const name = String(item.ban || item.table_name || item.tableName || item.table_id || `B${i + 1}`).trim();
+        const hist = parseHist(item.ket_qua || item.result || item.history || []);
+        const phien = item.phien || item.round_id || hist.length;
+        const goodRoad = Boolean(String(item.goodRoad || item.cau || '').trim());
+        return { id: name, name, roundId: `#${phien}`, history: hist, goodRoad };
+      });
+    }
+
+    function scoreTable(t) {
+      const bp = stripTies(t.history);
+      if (bp.length < state.minShoeLength) return -400;
+      let sc = t.goodRoad ? 2.2 : 0;
+      const pred = computePrediction(t.history, state.formulaMode, state.filterLevel, t.goodRoad);
+      if (pred.side) sc += 3.5;
+      if (bp.length >= 10 && bp.length <= 55) sc += 0.8;
+      if (bp.length >= 4) {
+        const t4 = bp.slice(-4);
+        if (new Set(t4).size === 1) sc += 1.6;
+        else if (t4[0] !== t4[1] && t4[1] !== t4[2] && t4[2] !== t4[3]) sc += 1.2;
+      }
+      return sc;
+    }
+
+    async function pollApiOnce() {
+      const fb = document.getElementById('apiFeedback');
+      try {
+        const resp = await fetch(state.apiUrl, { headers: { Accept: 'application/json' } });
+        if (!resp.ok) {
+          fb.textContent = `Server trả về HTTP ${resp.status}. Nếu dùng Render miễn phí đang ngủ đông, chờ 10–20 giây rồi thử lại.`;
+          return;
+        }
+        const json = await resp.json();
+        const tables = parseApiTables(json);
+        if (!tables.length) {
+          fb.textContent = 'Đã kết nối nhưng chưa thấy bàn nào trả về.';
+          return;
+        }
+        fb.textContent = `Đang đồng bộ ${tables.length} bàn trực tiếp từ API.`;
+        if (!state.autoRunning) return;
+
+        // Track current table or pick best table
+        let cur = tables.find(t => t.id === state.tableId);
+        if (state.autoPhase === 'scanning' || !cur || cur.history.length < state.history.length) {
+          const sorted = [...tables].sort((a, b) => scoreTable(b) - scoreTable(a));
+          const best = sorted[0];
+          if (best && scoreTable(best) >= 0.5) {
+            const switched = cur && cur.id !== best.id;
+            state.tableId = best.id;
+            state.tableName = `SEXY • ${best.name}`;
+            state.roundId = best.roundId;
+            state.history = best.history;
+            state.pending = null;
+            state.autoPhase = 'entering';
+            state.handsPlayedHere = 0;
+            addLog(switched ? `Chuyển sang bàn mới đang đẹp: ${best.name}` : `Phát hiện bàn đẹp: ${best.name} — Đợi tay này ra rồi phân tích`, 'neutral');
+            render();
+          }
+          return;
+        }
+
+        // Check if a new hand arrived
+        if (cur.history.length > state.history.length) {
+          const newTok = cur.history[cur.history.length - 1];
+          state.history = cur.history;
+          state.roundId = cur.roundId;
+
+          if (state.autoPhase === 'entering') {
+            state.autoPhase = 'active';
+            const res = computePrediction(cur.history, state.formulaMode, state.filterLevel, cur.goodRoad);
+            state.pending = res.side ? { side: res.side, roundId: cur.roundId, shoeGen: state.shoeGen, votes: res.votes } : null;
+            state.waitingReason = res.side ? null : res.reason;
+            addLog(`Bắt đầu phân tích tại bàn ${cur.name}`, 'neutral');
+            render();
+            return;
+          }
+
+          if (state.pending) {
+            if (newTok === 'T') {
+              state.prevOutcome = 'TIE';
+            } else if (newTok === state.pending.side) {
+              state.wins++;
+              state.consecutiveLosses = 0;
+              state.prevOutcome = 'WIN';
+              updateWeights(state.pending.votes, newTok);
+              addLog(`Bàn ${cur.name} ${state.pending.roundId}: THẮNG`, 'win');
+            } else {
+              state.losses++;
+              state.consecutiveLosses++;
+              state.prevOutcome = 'LOSS';
+              updateWeights(state.pending.votes, newTok);
+              addLog(`Bàn ${cur.name} ${state.pending.roundId}: THUA`, 'loss');
+            }
+            state.handsPlayedHere++;
+            state.pending = null;
+            persist();
+          }
+
+          // Switch table if 2 losses in a row or better table after 3 hands
+          if (state.consecutiveLosses >= 2 || state.handsPlayedHere >= 3) {
+            const curSc = scoreTable(cur);
+            const bestOther = tables.filter(t => t.id !== cur.id).sort((a, b) => scoreTable(b) - scoreTable(a))[0];
+            if (bestOther && (state.consecutiveLosses >= 2 || scoreTable(bestOther) - curSc >= 2.0)) {
+              state.tableId = bestOther.id;
+              state.tableName = `SEXY • ${bestOther.name}`;
+              state.roundId = bestOther.roundId;
+              state.history = bestOther.history;
+              state.pending = null;
+              state.consecutiveLosses = 0;
+              state.handsPlayedHere = 0;
+              state.autoPhase = 'entering';
+              addLog(`Rời bàn ${cur.name} → Chuyển sang bàn ${bestOther.name}`, 'neutral');
+              render();
+              return;
+            }
+          }
+
+          const res = computePrediction(cur.history, state.formulaMode, state.filterLevel, cur.goodRoad);
+          state.pending = res.side ? { side: res.side, roundId: cur.roundId, shoeGen: state.shoeGen, votes: res.votes } : null;
+          state.waitingReason = res.side ? null : res.reason;
+          render();
+        }
+      } catch (err) {
+        fb.textContent = 'Không thể kết nối trực tiếp tới API (kiểm tra lại đường dẫn hoặc server đang ngủ đông). Bạn vẫn có thể dùng chế độ Nhập tay.';
+      }
+    }
+
+    function startPolling() {
+      stopPolling();
+      pollApiOnce();
+      state.pollTimer = setInterval(pollApiOnce, 3000);
+    }
+
+    function stopPolling() {
+      if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+    }
+
+    // ==================== RENDER ====================
+    function renderLog() {
+      const box = document.getElementById('activityLog');
+      if (!state.logs.length) {
+        box.innerHTML = '<div class="text-slate-500 py-3 text-center">Chưa có phiên nào được ghi nhận.</div>';
+        return;
+      }
+      box.innerHTML = state.logs.map(item => {
+        const cls = item.tone === 'win' ? 'text-emerald-400' : (item.tone === 'loss' ? 'text-rose-400' : (item.tone === 'tie' ? 'text-amber-300' : 'text-slate-300'));
+        return `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bar-surface">
+          <span class="${cls} font-medium">${item.text}</span>
+          <span class="text-[11px] text-slate-500 shrink-0">${item.time}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function render() {
+      const card = document.getElementById('heroCard');
+      const accent = document.getElementById('heroAccent');
+      const body = document.getElementById('heroBody');
+      const statusDot = document.getElementById('statusDot');
+      const statusLabel = document.getElementById('statusLabel');
+      const btnAuto = document.getElementById('btnAutoToggle');
+
+      document.getElementById('tableNameLabel').textContent = `BÀN: ${state.tableName}`;
+      document.getElementById('roundLabel').textContent = `PHIÊN: ${state.roundId}`;
+      document.getElementById('statWins').textContent = state.wins;
+      document.getElementById('statLosses').textContent = state.losses;
+      document.getElementById('shoeInfo').textContent = `Shoe hiện tại: ${state.history.length} ván`;
+
+      // Mode panels
+      const isApi = state.mode === 'api';
+      document.getElementById('manualPanel').classList.toggle('hidden', isApi);
+      document.getElementById('apiPanel').classList.toggle('hidden', !isApi);
+      document.getElementById('btnModeToggle').textContent = isApi ? 'Chế độ: Live API' : 'Chế độ: Nhập tay';
+
+      // Status & Auto button
+      if (state.autoRunning) {
+        statusDot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 pulse-soft';
+        statusLabel.textContent = state.autoPhase === 'entering' ? 'Đã chọn bàn — Đợi tay đầu' : (state.autoPhase === 'scanning' ? 'Đang quét tìm bàn đẹp' : 'AUTO đang phân tích');
+        btnAuto.textContent = 'Dừng AUTO săn bàn';
+        btnAuto.className = 'sm:col-span-2 py-3.5 px-5 rounded-2xl font-bold text-sm bg-slate-800 hover:bg-slate-700 text-rose-300 border border-rose-800/40 transition';
+      } else {
+        statusDot.className = 'inline-block w-2 h-2 rounded-full bg-slate-500';
+        statusLabel.textContent = isApi ? 'Sẵn sàng kết nối API' : 'Đang phân tích thủ công';
+        btnAuto.textContent = 'Bật AUTO săn bàn đẹp';
+        btnAuto.className = 'sm:col-span-2 py-3.5 px-5 rounded-2xl font-bold text-sm bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white transition shadow-lg shadow-emerald-900/20';
+      }
+
+      // Prev outcome badge
+      const badge = document.getElementById('prevOutcomeBadge');
+      if (state.prevOutcome === 'WIN') {
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-950 text-emerald-400 border border-emerald-800/60';
+        badge.textContent = 'PHIÊN TRƯỚC: THẮNG';
+      } else if (state.prevOutcome === 'LOSS') {
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-950 text-rose-400 border border-rose-800/60';
+        badge.textContent = 'PHIÊN TRƯỚC: THUA';
+      } else if (state.prevOutcome === 'TIE') {
+        badge.className = 'text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700';
+        badge.textContent = 'PHIÊN TRƯỚC: HÒA';
+      } else {
+        badge.className = 'hidden';
+      }
+
+      // Hero Card Content
+      card.classList.remove('banker-glow', 'player-glow');
+      if (state.autoRunning && state.autoPhase === 'scanning') {
+        accent.className = 'absolute top-0 left-8 right-8 h-1 rounded-b-full bg-emerald-500';
+        body.innerHTML = `
+          <div class="w-16 h-16 rounded-full bg-emerald-950 border-2 border-emerald-500/60 flex items-center justify-center mb-4 pulse-soft">
+            <span class="text-2xl font-extrabold text-emerald-400">...</span>
+          </div>
+          <div class="text-lg font-bold text-slate-100">Đang quét các bàn tìm cầu đẹp...</div>
+          <p class="text-xs text-slate-400 mt-1.5 max-w-sm">Có bàn phù hợp bot sẽ báo ngay để bạn kịp vào bàn trước khi ra dự đoán.</p>
+        `;
+      } else if (state.autoRunning && state.autoPhase === 'entering') {
+        accent.className = 'absolute top-0 left-8 right-8 h-1 rounded-b-full bg-amber-500';
+        body.innerHTML = `
+          <div class="px-3 py-1 rounded-full bg-amber-950/70 border border-amber-700/60 text-amber-300 text-[11px] font-bold uppercase tracking-wider mb-3">
+            Phát hiện bàn đẹp — Vào bàn ngay
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-slate-50">${state.tableName}</div>
+          <p class="text-xs text-slate-400 mt-2 max-w-sm">Chờ tay hiện tại ra kết quả rồi bot sẽ bắt đầu gửi dự đoán từ tay kế tiếp.</p>
+        `;
+      } else if (state.pending && state.pending.side === 'B') {
+        card.classList.add('banker-glow');
+        accent.className = 'absolute top-0 left-8 right-8 h-1 rounded-b-full bg-rose-500';
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center gap-5 sm:gap-8">
+            <div class="w-28 h-28 rounded-full bg-rose-950/70 border-[3px] border-amber-400/80 flex items-center justify-center shrink-0">
+              <div class="w-22 h-22 w-[88px] h-[88px] rounded-full bg-rose-600 flex items-center justify-center text-5xl font-extrabold text-white">B</div>
+            </div>
+            <div class="text-center sm:text-left">
+              <div class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Dự đoán phiên hiện tại</div>
+              <div class="text-5xl sm:text-6xl font-extrabold tracking-tight text-white leading-none">BANKER</div>
+              <span class="inline-block mt-3 px-3.5 py-1 rounded-xl bg-rose-950/80 border border-rose-500/60 text-amber-300 text-xs font-bold tracking-wider">CỬA NHÀ CÁI</span>
+            </div>
+          </div>
+        `;
+      } else if (state.pending && state.pending.side === 'P') {
+        card.classList.add('player-glow');
+        accent.className = 'absolute top-0 left-8 right-8 h-1 rounded-b-full bg-blue-500';
+        body.innerHTML = `
+          <div class="flex flex-col sm:flex-row items-center gap-5 sm:gap-8">
+            <div class="w-28 h-28 rounded-full bg-blue-950/70 border-[3px] border-blue-300/80 flex items-center justify-center shrink-0">
+              <div class="w-[88px] h-[88px] rounded-full bg-blue-600 flex items-center justify-center text-5xl font-extrabold text-white">P</div>
+            </div>
+            <div class="text-center sm:text-left">
+              <div class="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-1">Dự đoán phiên hiện tại</div>
+              <div class="text-5xl sm:text-6xl font-extrabold tracking-tight text-white leading-none">PLAYER</div>
+              <span class="inline-block mt-3 px-3.5 py-1 rounded-xl bg-blue-950/80 border border-blue-500/60 text-blue-200 text-xs font-bold tracking-wider">CỬA NHÀ CON</span>
+            </div>
+          </div>
+        `;
+      } else {
+        accent.className = 'absolute top-0 left-8 right-8 h-1 rounded-b-full bg-slate-600';
+        const msg = state.waitingReason === 'shoe_reset'
+          ? 'Bàn vừa đổi bài (cầu mới) — Bot đang phân tích cầu...'
+          : (state.waitingReason === 'cooldown'
+              ? 'Đang tạm nghỉ để tránh nhịp cầu gãy — Bot đang phân tích cầu...'
+              : 'Bot đang phân tích cầu...');
+        body.innerHTML = `
+          <div class="w-16 h-16 rounded-full bar-surface border border-slate-700 flex items-center justify-center mb-4 pulse-soft">
+            <span class="text-xl font-bold text-slate-300">•••</span>
+          </div>
+          <div class="text-base sm:text-lg font-bold text-slate-200">${msg}</div>
+          <p class="text-xs text-slate-400 mt-1.5">Khi có tín hiệu rõ ràng, thẻ Banker / Player sẽ hiện ngay tại đây.</p>
+        `;
+      }
+
+      // Bead road (last 10 hands)
+      const roadEl = document.getElementById('beadRoad');
+      const dots = state.history.slice(-10);
+      if (!dots.length) {
+        roadEl.innerHTML = '<span class="text-xs text-slate-500 italic">Trống (cầu mới)</span>';
+      } else {
+        roadEl.innerHTML = dots.map(tok => {
+          const cls = tok === 'B' ? 'bead-b' : (tok === 'P' ? 'bead-p' : 'bead-t');
+          return `<span class="bead ${cls}">${tok}</span>`;
+        }).join('');
+      }
+    }
+
+    // ==================== EVENT WIRING ====================
+    document.getElementById('btnModeToggle').addEventListener('click', () => {
+      state.mode = state.mode === 'manual' ? 'api' : 'manual';
+      document.getElementById('apiUrlInput').value = state.apiUrl;
+      if (state.mode === 'api') {
+        startPolling();
+      } else {
+        stopPolling();
+        state.autoRunning = false;
+        state.autoPhase = 'idle';
+        evaluateCurrentManual();
+      }
+      render();
+    });
+
+    document.getElementById('btnAutoToggle').addEventListener('click', () => {
+      if (state.mode === 'manual') {
+        state.mode = 'api';
+        document.getElementById('apiUrlInput').value = state.apiUrl;
+      }
+      state.autoRunning = !state.autoRunning;
+      if (state.autoRunning) {
+        state.autoPhase = 'scanning';
+        state.pending = null;
+        addLog('Đã bật chế độ AUTO săn bàn đẹp', 'neutral');
+        startPolling();
+      } else {
+        stopPolling();
+        state.autoPhase = 'idle';
+        addLog('Đã dừng chế độ AUTO', 'neutral');
+      }
+      render();
+    });
+
+    document.getElementById('btnRescan').addEventListener('click', () => {
+      if (state.mode !== 'api') {
+        showToast('Đang ở chế độ Nhập tay — Bấm "Chế độ: Live API" để quét bàn trực tiếp.');
+        return;
+      }
+      state.autoRunning = true;
+      state.autoPhase = 'scanning';
+      state.tableId = '';
+      state.pending = null;
+      addLog('Đang quét tìm bàn đẹp khác...', 'neutral');
+      startPolling();
+      render();
+    });
+
+    document.getElementById('btnTestApi').addEventListener('click', () => {
+      const val = document.getElementById('apiUrlInput').value.trim();
+      if (!val) return;
+      state.apiUrl = val;
+      persist();
+      startPolling();
+      showToast('Đã lưu URL API và đang kiểm tra...');
+    });
+
+    document.querySelectorAll('[data-add]').forEach(btn => {
+      btn.addEventListener('click', () => addManualHand(btn.dataset.add));
+    });
+
+    document.getElementById('btnNewShoe').addEventListener('click', resetManualShoe);
+
+    document.getElementById('btnUndo').addEventListener('click', () => {
+      if (!state.history.length) return;
+      state.history.pop();
+      state.roundId = `#${state.history.length}`;
+      evaluateCurrentManual();
+      render();
+    });
+
+    document.getElementById('btnClearLog').addEventListener('click', () => {
+      state.logs = [];
+      renderLog();
+    });
+
+    // Admin Modal
+    const modal = document.getElementById('adminModal');
+    document.getElementById('btnOpenAdmin').addEventListener('click', () => {
+      document.getElementById('adminFormulaSelect').value = state.formulaMode;
+      document.getElementById('adminFilterSelect').value = state.filterLevel;
+      modal.classList.remove('hidden');
+    });
+    document.getElementById('btnCloseAdmin').addEventListener('click', () => modal.classList.add('hidden'));
+    modal.addEventListener('click', e => { if (e.target === modal) modal.classList.add('hidden'); });
+
+    document.getElementById('btnSaveAdmin').addEventListener('click', () => {
+      state.formulaMode = document.getElementById('adminFormulaSelect').value;
+      state.filterLevel = document.getElementById('adminFilterSelect').value;
+      persist();
+      if (state.mode === 'manual') evaluateCurrentManual();
+      modal.classList.add('hidden');
+      showToast('Đã lưu cấu hình phân tích.');
+      render();
+    });
+
+    document.getElementById('btnResetAllStats').addEventListener('click', () => {
+      state.wins = 0;
+      state.losses = 0;
+      state.prevOutcome = null;
+      persist();
+      showToast('Đã reset Thắng / Thua về 0 - 0.');
+      render();
+    });
+
+    // Initial boot
+    document.getElementById('apiUrlInput').value = state.apiUrl;
+    evaluateCurrentManual();
+    render();
+    renderLog();
+  </script>
+</body>
+</html>
